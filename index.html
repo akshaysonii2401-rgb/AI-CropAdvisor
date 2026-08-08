@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
+<title>AI Crop Advisor</title>
+<meta name="theme-color" content="#10160C">
+<meta name="description" content="AI-powered crop, fertilizer and cost advisor for farmers.">
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Crop Advisor">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ================= PAGE: CROP ================= -->
+  <section class="page" id="page-crop" data-page="crop">
+    <div class="hero">
+      <span class="hero-icon">🌱</span>
+      <h1>AI Crop Advisor</h1>
+      <p>Dial in your soil and weather readings — get the crop best matched to your field.</p>
+    </div>
+
+    <div class="wrap">
+      <div class="card">
+        <div class="group-title">Soil nutrients</div>
+        <div id="soilGroup"></div>
+
+        <div class="group-title">Climate</div>
+        <div id="climateGroup"></div>
+
+        <button class="predict-btn" id="predictBtn">Recommend my crop</button>
+      </div>
+
+      <div class="result" id="resultPanel"></div>
+    </div>
+  </section>
+
+  <!-- ================= PAGE: FERTILIZER ================= -->
+  <section class="page" id="page-fert" data-page="fert" hidden>
+    <div class="hero hero-compact">
+      <span class="hero-icon">🧪</span>
+      <h1>Fertilizer Plan</h1>
+      <p>Organic and inorganic fertilizer amounts to close the gap to your crop's ideal soil nutrients.</p>
+    </div>
+
+    <div class="wrap">
+      <div id="fertNoCrop" class="empty-state">
+        <span class="empty-icon">🌾</span>
+        <p>Get a crop recommendation first on the <strong>Crop</strong> tab — the fertilizer plan is built around it.</p>
+      </div>
+
+      <div id="fertContent" hidden>
+        <div class="card">
+          <div class="crop-badge" id="fertCropBadge"></div>
+
+          <div class="group-title">Land area</div>
+          <div class="area-row">
+            <input type="number" id="fertArea" min="0.1" step="0.1" value="1">
+            <select id="fertAreaUnit">
+              <option value="ha">hectares</option>
+              <option value="acre">acres</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card result-card-static">
+          <div class="group-title">Inorganic fertilizer</div>
+          <p class="sub-note">Calculated from the gap between your entered soil N-P-K and this crop's ideal levels.</p>
+          <div id="inorganicList"></div>
+        </div>
+
+        <div class="card result-card-static">
+          <div class="group-title">Organic fertilizer</div>
+          <p class="sub-note">A general organic base dressing — adjust to what's locally available.</p>
+          <div id="organicList"></div>
+        </div>
+
+        <p class="disclaimer">Indicative quantities for planning only. For precision dosing, get your soil tested at a local Krishi Vigyan Kendra / soil testing lab.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PAGE: COST ================= -->
+  <section class="page" id="page-cost" data-page="cost" hidden>
+    <div class="hero hero-compact">
+      <span class="hero-icon">💰</span>
+      <h1>Seed &amp; Cost Planner</h1>
+      <p>How much seed or planting material you'll need, and the estimated cost for your land.</p>
+    </div>
+
+    <div class="wrap">
+      <div id="costNoCrop" class="empty-state">
+        <span class="empty-icon">🌾</span>
+        <p>Get a crop recommendation first on the <strong>Crop</strong> tab — seed and cost planning is built around it.</p>
+      </div>
+
+      <div id="costContent" hidden>
+        <div class="card">
+          <div class="crop-badge" id="costCropBadge"></div>
+
+          <div class="group-title">Land area</div>
+          <div class="area-row">
+            <input type="number" id="costArea" min="0.1" step="0.1" value="1">
+            <select id="costAreaUnit">
+              <option value="ha">hectares</option>
+              <option value="acre">acres</option>
+            </select>
+          </div>
+
+          <div class="group-title">Seed rate &amp; price <span class="editable-tag">editable</span></div>
+          <div class="dial-row two-col">
+            <div>
+              <label class="mini-label" id="rateLabel">Rate per hectare</label>
+              <input type="number" id="seedRate" min="0" step="0.1">
+            </div>
+            <div>
+              <label class="mini-label" id="priceLabel">Market price / unit (₹)</label>
+              <input type="number" id="seedPrice" min="0" step="1">
+            </div>
+          </div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-hero">
+            <div class="result-icon" id="costResultIcon">🌱</div>
+            <div class="result-crop" id="costResultCrop"></div>
+            <div class="result-eyebrow">Seed &amp; cost estimate</div>
+          </div>
+          <div class="result-body">
+            <div class="stat-row">
+              <div class="stat">
+                <div class="stat-label">Total needed</div>
+                <div class="stat-value" id="totalQty">—</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Estimated cost</div>
+                <div class="stat-value stat-cost" id="totalCost">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="disclaimer">Seed/sapling rates and prices are indicative defaults — edit them above to match your local mandi or nursery rates for an accurate figure.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ================= BOTTOM TAB BAR ================= -->
+<nav class="tabbar" id="tabbar">
+  <button class="tab-btn active" data-target="crop">
+    <span class="tab-icon">🌱</span><span class="tab-label">Crop</span>
+  </button>
+  <button class="tab-btn" data-target="fert">
+    <span class="tab-icon">🧪</span><span class="tab-label">Fertilizer</span>
+  </button>
+  <button class="tab-btn" data-target="cost">
+    <span class="tab-icon">💰</span><span class="tab-label">Cost</span>
+  </button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
